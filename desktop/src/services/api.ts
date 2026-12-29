@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { supabaseFallbackDownload, supabaseFallbackRequest } from "./supabaseFallback";
 
 const rawApiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
 
@@ -7,14 +8,6 @@ export const isApiConfigured = Boolean(rawApiBase || import.meta.env.DEV);
 export const API_BASE_URL = (
   rawApiBase || (import.meta.env.DEV ? "http://127.0.0.1:8000/api/v1" : "")
 ).replace(/\/+$/, "");
-
-function assertApiConfigured(): void {
-  if (!API_BASE_URL) {
-    throw new Error(
-      "Backend API URL is not configured. Set VITE_API_BASE_URL in your Vercel environment variables.",
-    );
-  }
-}
 
 // Cached access token updated via Supabase auth listener (avoids getSession() overhead per request)
 let cachedToken: string | null = null;
@@ -96,28 +89,33 @@ export async function apiRequest<T = any>(
 
   const isFormData = options.body instanceof FormData;
   const run = (async (): Promise<T> => {
-    assertApiConfigured();
-    const authHeaders = await getAuthHeaders(!isFormData);
-    const resp = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      headers: {
-        ...authHeaders,
-        ...(options.headers || {}),
-      },
-    });
-    if (!resp.ok) {
-      let message = `Request failed (${resp.status})`;
-      try {
-        const errBody = await resp.json();
-        message = errBody.detail || errBody.error || message;
-      } catch {
-        const txt = await resp.text();
-        if (txt) message = txt.slice(0, 240);
+    let json: T;
+    if (!API_BASE_URL) {
+      // RLS-enforced direct Supabase mode when FastAPI container URL is not yet configured
+      json = await supabaseFallbackRequest<T>(path, options);
+    } else {
+      const authHeaders = await getAuthHeaders(!isFormData);
+      const resp = await fetch(`${API_BASE_URL}${path}`, {
+        ...options,
+        headers: {
+          ...authHeaders,
+          ...(options.headers || {}),
+        },
+      });
+      if (!resp.ok) {
+        let message = `Request failed (${resp.status})`;
+        try {
+          const errBody = await resp.json();
+          message = errBody.detail || errBody.error || message;
+        } catch {
+          const txt = await resp.text();
+          if (txt) message = txt.slice(0, 240);
+        }
+        throw new Error(message);
       }
-      throw new Error(message);
+      if (resp.status === 204) return undefined as T;
+      json = (await resp.json()) as T;
     }
-    if (resp.status === 204) return undefined as T;
-    const json = (await resp.json()) as T;
 
     if (isGet) {
       responseCache.set(path, { data: json, timestamp: Date.now() });
@@ -139,13 +137,17 @@ export async function apiRequest<T = any>(
 }
 
 export async function apiDownload(path: string, filename: string): Promise<void> {
-  assertApiConfigured();
-  const headers = await getAuthHeaders(false);
-  const resp = await fetch(`${API_BASE_URL}${path}`, { headers });
-  if (!resp.ok) {
-    throw new Error(`Export failed (${resp.status})`);
+  let blob: Blob;
+  if (!API_BASE_URL) {
+    blob = await supabaseFallbackDownload(path);
+  } else {
+    const headers = await getAuthHeaders(false);
+    const resp = await fetch(`${API_BASE_URL}${path}`, { headers });
+    if (!resp.ok) {
+      throw new Error(`Export failed (${resp.status})`);
+    }
+    blob = await resp.blob();
   }
-  const blob = await resp.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
