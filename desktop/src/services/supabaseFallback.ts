@@ -628,6 +628,74 @@ export async function supabaseFallbackRequest<T = any>(
     return unwrap(data, error) as T;
   }
 
+  if (path === "/examinations/sessions/start" && method === "POST") {
+    const { data: exam, error: examErr } = await supabase
+      .from("examinations")
+      .select("*")
+      .eq("id", body.examination_id)
+      .single();
+    if (examErr || !exam) throw new Error(examErr?.message || "Examination not found");
+    const { data: row, error: insErr } = await supabase
+      .from("examination_sessions")
+      .insert({
+        examination_id: exam.id,
+        camera_id: body.camera_id ?? null,
+        invigilator_id: exam.invigilator_id ?? null,
+        classroom: exam.classroom,
+        started_at: new Date().toISOString(),
+        status: "monitoring",
+        video_recording_enabled: false,
+        yaw_threshold: body.yaw_threshold ?? 20.0,
+        pitch_up_threshold: 18.0,
+        pitch_down_threshold: body.pitch_down_threshold ?? 14.0,
+        sustained_seconds: body.sustained_seconds ?? 2.0,
+        cooldown_seconds: body.cooldown_seconds ?? 12.0,
+        is_test_mode: Boolean(body.is_test_mode),
+      })
+      .select()
+      .single();
+    const created = unwrap(row, insErr);
+    await supabase.from("examinations").update({ status: "active" }).eq("id", exam.id);
+    return created as T;
+  }
+
+  const examStopMatch = path.match(/^\/examinations\/sessions\/([^/]+)\/stop$/);
+  if (examStopMatch && method === "POST") {
+    const { data, error } = await supabase
+      .from("examination_sessions")
+      .update({ status: "completed", ended_at: new Date().toISOString() })
+      .eq("id", examStopMatch[1])
+      .select()
+      .single();
+    return unwrap(data, error) as T;
+  }
+
+  const examCamIntMatch = path.match(/^\/examinations\/sessions\/([^/]+)\/camera-interrupted$/);
+  if (examCamIntMatch && method === "POST") {
+    const { data, error } = await supabase
+      .from("examination_alerts")
+      .insert({
+        exam_session_id: examCamIntMatch[1],
+        alert_category: "camera_interrupted",
+        orientation: "camera_disabled",
+        severity: "high",
+        confidence: 1.0,
+        duration_seconds: 0.0,
+        review_status: "pending",
+        review_notes: body.reason || "Camera feed disconnected or permission revoked during monitoring.",
+      })
+      .select()
+      .single();
+    return unwrap(data, error) as T;
+  }
+
+  const examAnalyzeMatch = path.match(/^\/examinations\/sessions\/([^/]+)\/analyze-frame$/);
+  if (examAnalyzeMatch && method === "POST") {
+    throw new Error(
+      "Live AI frame analysis (YuNet head-pose & YOLOv8n phone detection) requires the FastAPI backend. Deploy backend via Dockerfile/render.yaml and set VITE_API_BASE_URL in Vercel.",
+    );
+  }
+
   if (path === "/examinations/alerts" && method === "GET") {
     let query = supabase
       .from("examination_alerts")
@@ -642,6 +710,25 @@ export async function supabaseFallbackRequest<T = any>(
     if (sev) query = query.eq("severity", sev);
     const { data, error } = await query;
     return unwrap(data, error) as T;
+  }
+
+  const alertEvidMatch = path.match(/^\/examinations\/alerts\/([^/]+)\/evidence-url$/);
+  if (alertEvidMatch && method === "GET") {
+    const { data: rows, error } = await supabase
+      .from("examination_alerts")
+      .select("id,evidence_storage_path")
+      .eq("id", alertEvidMatch[1])
+      .limit(1);
+    if (error) throw new Error(error.message);
+    const storagePath = rows?.[0]?.evidence_storage_path;
+    if (!storagePath) throw new Error("No evidence snapshot attached to this alert");
+    const { data: signed, error: signErr } = await supabase.storage
+      .from("examination-evidence")
+      .createSignedUrl(storagePath, 300);
+    if (signErr || !signed?.signedUrl) {
+      throw new Error(signErr?.message || "Could not create signed evidence URL");
+    }
+    return { signed_url: signed.signedUrl, expires_in_seconds: 300 } as T;
   }
 
   const alertReviewMatch = path.match(/^\/examinations\/alerts\/([^/]+)\/review$/);

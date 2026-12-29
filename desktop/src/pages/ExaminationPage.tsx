@@ -13,7 +13,7 @@ import {
   VideoOff,
   X,
 } from "lucide-react";
-import { apiRequest, invalidateApiCache } from "@/services/api";
+import { API_BASE_URL, apiRequest, invalidateApiCache } from "@/services/api";
 import { subscribeToTables } from "@/services/supabase";
 import { Badge, Modal, PageHeader } from "@/components/ui/Primitives";
 import type { AcademicSession, Department, ExamAlert, Examination } from "@/types";
@@ -348,6 +348,13 @@ export function ExaminationPage() {
         setDevices(vids);
         if (!deviceId && vids[0]?.deviceId) setSelectedDeviceId(vids[0].deviceId);
 
+        if (!API_BASE_URL) {
+          setCameraError(
+            "Live camera preview active. To run real-time YuNet head-pose & YOLOv8n phone detection, deploy the FastAPI backend (Dockerfile/render.yaml) and set VITE_API_BASE_URL in Vercel.",
+          );
+          return;
+        }
+
         // Non-blocking frame sampling loop (every 650 ms; skips while previous frame is processing)
         loopTimerRef.current = window.setInterval(() => {
           void analyzeOneFrame(sessionId);
@@ -368,7 +375,7 @@ export function ExaminationPage() {
 
   // Restart sampling interval cleanly when user adjusts threshold sliders while monitoring
   useEffect(() => {
-    if (cameraActive && activeSessionId) {
+    if (cameraActive && activeSessionId && API_BASE_URL) {
       if (loopTimerRef.current !== null) window.clearInterval(loopTimerRef.current);
       loopTimerRef.current = window.setInterval(() => {
         void analyzeOneFrame(activeSessionId);
