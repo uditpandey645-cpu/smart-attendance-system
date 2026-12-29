@@ -238,32 +238,36 @@ export function DeveloperPage() {
 
       {/* Featured Developer Profile Card */}
       <div className="card-surface overflow-hidden">
-        <div className="bg-gradient-to-r from-indigo-600 via-violet-600 to-slate-900 px-6 py-5 text-white">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl border-4 border-white/25 bg-white shadow-xl">
+        <div className="bg-gradient-to-r from-indigo-600 via-violet-600 to-slate-900 px-6 py-7 sm:px-8 sm:py-8 text-white">
+          <div className="flex flex-col items-center gap-6 md:flex-row md:items-center md:gap-8">
+            <div className="w-56 sm:w-64 md:w-72 shrink-0 overflow-hidden rounded-2xl border-4 border-white/30 bg-white shadow-2xl">
               <img
                 src={uditPortrait}
                 alt="Udit Pandey — Full Stack AI Engineer"
-                className="h-full w-full object-cover object-top"
+                className="block w-full h-auto aspect-[1009/1187] object-cover object-top"
               />
             </div>
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
+            <div className="min-w-0 flex-1 space-y-2.5 text-center md:text-left">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wide uppercase">
                 <Sparkles className="h-3 w-3" />
                 Designed &amp; Developed By
               </div>
-              <h2 className="text-2xl font-bold tracking-tight">Udit Pandey</h2>
-              <p className="text-sm font-medium text-indigo-100">
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Udit Pandey</h2>
+              <p className="text-base font-medium text-indigo-100">
                 Full Stack AI Engineer • Computer Science Engineering, ITM Gwalior
               </p>
-              <div className="flex flex-wrap gap-2 pt-2">
+              <p className="max-w-xl text-sm leading-relaxed text-indigo-100/90">
+                Building intelligent AI platforms, full-stack web architectures, and embedded robotics
+                systems — combining computer vision, deep learning, and modern cloud engineering.
+              </p>
+              <div className="flex flex-wrap justify-center gap-2.5 pt-3 md:justify-start">
                 <a
                   href="https://uditpandeyportfolio.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
                 >
-                  <Globe className="h-3.5 w-3.5" />
+                  <Globe className="h-4 w-4" />
                   Portfolio
                   <ExternalLink className="h-3 w-3" />
                 </a>
@@ -271,25 +275,25 @@ export function DeveloperPage() {
                   href="https://github.com/uditpandey645-cpu"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
                 >
-                  <Github className="h-3.5 w-3.5" />
+                  <Github className="h-4 w-4" />
                   GitHub
                 </a>
                 <a
                   href="https://www.linkedin.com/in/udit-pandey-b30191384"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
                 >
-                  <Linkedin className="h-3.5 w-3.5" />
+                  <Linkedin className="h-4 w-4" />
                   LinkedIn
                 </a>
                 <a
                   href="mailto:uditpandey645@gmail.com"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
                 >
-                  <Mail className="h-3.5 w-3.5" />
+                  <Mail className="h-4 w-4" />
                   uditpandey645@gmail.com
                 </a>
               </div>
