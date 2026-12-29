@@ -1,0 +1,74 @@
+# Environment & secrets (NEVER commit!)
+.env
+.env.*
+!.env.example
+desktop/.env
+desktop/.env.*
+!desktop/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node, Electron & Build Caches
+node_modules/
+desktop/node_modules/
+desktop/dist/
+desktop/dist-electron/
+desktop/release/
+*.tsbuildinfo
+*.log
+tmp/
+temp/
+
+# Local biometric/cache/model/dataset/backup files (never commit!)
+local_data/cache/*
+local_data/temporary/*
+local_data/logs/*
+local_data/models/*
+!local_data/**/.gitkeep
+models/*.onnx
+models/*.pt
+models/*.pth
+models/*.bin
+models/*.task
+models/*.tflite
+models/*.engine
+models/*.weights
+datasets/
+training_data/
+backups/
+*.bak
+*.dump
+*.sqlite
+*.db
+
+# Personal & dev-only workspace files (kept locally, excluded from production repo)
+WhatsApp Image*
+AI_ENGINE_DOCUMENTATION.md
+API_DOCUMENTATION.md
+ARCHITECTURE.md
+ATTENDANCE_ENGINE.md
+CAMERA_SETUP.md
+DATABASE_SCHEMA.md
+SUPABASE_SETUP.md
+TESTING_REPORT.md
+TIMETABLE_CONFIGURATION.md
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

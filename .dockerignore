@@ -1,0 +1,39 @@
+# Frontend & desktop artifacts (deployed separately on Vercel / Electron)
+desktop/
+node_modules/
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+
+# VCS & IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Python caches & virtualenvs
+**/__pycache__/
+**/*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Local datasets, weights, logs, temporary files
+local_data/
+models/*.onnx
+models/*.pt
+models/*.pth
+models/*.bin
+models/*.task
+models/*.tflite
+*.log
+*.sqlite
+*.db
+WhatsApp Image*
+
+# Tests & docs not needed in container image
+backend/tests/
+*.md
