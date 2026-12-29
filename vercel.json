@@ -1,9 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
-  "installCommand": "cd desktop && ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci",
-  "buildCommand": "cd desktop && npm run build",
-  "outputDirectory": "desktop/dist",
+  "services": {
+    "frontend": {
+      "root": "desktop",
+      "framework": "vite",
+      "installCommand": "ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
+    },
+    "backend": {
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -16,6 +29,7 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!assets/).*)", "destination": "/index.html" }
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]
 }
