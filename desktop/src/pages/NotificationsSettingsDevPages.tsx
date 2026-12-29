@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Bell, CheckCheck, Cpu, Database, KeyRound, Server, Shield, UserCheck } from "lucide-react";
+import { Bell, CheckCheck, Cpu, Database, ExternalLink, Github, Globe, KeyRound, Linkedin, Mail, Server, Shield, Sparkles, UserCheck } from "lucide-react";
+import uditPortrait from "@/assets/udit-pandey.jpg";
 import { apiRequest } from "@/services/api";
 import { subscribeToTables } from "@/services/supabase";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -211,9 +212,130 @@ export function SettingsPage() {
 }
 
 export function DeveloperPage() {
+  const skills = [
+    "Python",
+    "PyTorch & TensorFlow",
+    "Computer Vision",
+    "Machine Learning",
+    "React & Next.js",
+    "TypeScript",
+    "FastAPI",
+    "Supabase",
+    "ROS 2 & SLAM",
+    "Embedded Systems",
+  ];
+
+  const featuredProjects = [
+    { name: "PresentX", desc: "AI-powered face recognition attendance & examination monitoring platform." },
+    { name: "Autonomous Rescue Drone Simulator", desc: "SLAM mapping, LiDAR, ROS 2, Gazebo, RViz & AI survivor detection." },
+    { name: "ResqLink", desc: "Production full-stack disaster-management web platform." },
+    { name: "AirMouse & Robotic Helmet Kinematics", desc: "Embedded systems, gesture control & C/C++ hardware prototypes." },
+  ];
+
   return (
-    <div>
-      <PageHeader title="Developer Information" subtitle="PresentX Architecture & Institutional Deployment Metadata" />
+    <div className="space-y-6">
+      <PageHeader title="Developer Information" subtitle="Built & Architected by Udit Pandey • PresentX Platform Metadata" />
+
+      {/* Featured Developer Profile Card */}
+      <div className="card-surface overflow-hidden">
+        <div className="bg-gradient-to-r from-indigo-600 via-violet-600 to-slate-900 px-6 py-5 text-white">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl border-4 border-white/25 bg-white shadow-xl">
+              <img
+                src={uditPortrait}
+                alt="Udit Pandey — Full Stack AI Engineer"
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
+                <Sparkles className="h-3 w-3" />
+                Designed &amp; Developed By
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight">Udit Pandey</h2>
+              <p className="text-sm font-medium text-indigo-100">
+                Full Stack AI Engineer • Computer Science Engineering, ITM Gwalior
+              </p>
+              <div className="flex flex-wrap gap-2 pt-2">
+                <a
+                  href="https://uditpandeyportfolio.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  Portfolio
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://github.com/uditpandey645-cpu"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  GitHub
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/udit-pandey-b30191384"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+                >
+                  <Linkedin className="h-3.5 w-3.5" />
+                  LinkedIn
+                </a>
+                <a
+                  href="mailto:uditpandey645@gmail.com"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  uditpandey645@gmail.com
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-6 p-6 lg:grid-cols-12">
+          <div className="space-y-3 lg:col-span-7">
+            <h3 className="text-sm font-bold text-slate-900">About the Developer</h3>
+            <p className="text-sm leading-relaxed text-slate-600">
+              I&apos;m <strong>Udit Pandey</strong>, a <strong>Full Stack AI Engineer</strong> and Computer
+              Science Engineering student at <strong>Institute of Technology &amp; Management, Gwalior</strong>.
+              I build intelligent AI platforms, full-stack web architectures, and embedded robotics systems —
+              combining computer vision, deep learning, and modern cloud engineering into reliable, real-world
+              products.
+            </p>
+            <div className="pt-2">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Core Skills &amp; Focus Areas
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {skills.map((skill) => (
+                  <Badge key={skill} tone="indigo">
+                    {skill}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 lg:col-span-5">
+            <h3 className="text-sm font-bold text-slate-900">Other Featured Projects</h3>
+            <div className="space-y-2">
+              {featuredProjects.map((proj) => (
+                <div key={proj.name} className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
+                  <p className="text-xs font-semibold text-slate-900">{proj.name}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-600">{proj.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Platform & Institutional Metadata */}
       <div className="grid gap-6 md:grid-cols-2">
         <div className="card-surface p-6 space-y-3">
           <h3 className="text-lg font-bold text-slate-900">PresentX Platform</h3>
